@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="25098" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES" initialViewController="wQD-Lf-edC">
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="25408" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES" initialViewController="EKp-ST-eRT">
     <device id="retina6_3" orientation="portrait" appearance="light"/>
     <dependencies>
-        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="25073"/>
+        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="25407"/>
         <capability name="Named colors" minToolsVersion="9.0"/>
         <capability name="Safe area layout guides" minToolsVersion="9.0"/>
+        <capability name="System colors in document resources" minToolsVersion="11.0"/>
         <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
     </dependencies>
     <scenes>
@@ -97,7 +98,7 @@
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="dkx-z0-nzr" sceneMemberID="firstResponder"/>
             </objects>
-            <point key="canvasLocation" x="181" y="-70"/>
+            <point key="canvasLocation" x="1100" y="-70.022883295194504"/>
         </scene>
         <!--SingleImageView-->
         <scene sceneID="pqg-MQ-MvO">
@@ -164,7 +165,7 @@
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="qI9-mg-Uob" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
             </objects>
-            <point key="canvasLocation" x="952" y="-70"/>
+            <point key="canvasLocation" x="1870.1492537313432" y="-70.022883295194504"/>
         </scene>
         <!--Profile View Controller-->
         <scene sceneID="PXu-yw-yn4">
@@ -180,12 +181,130 @@
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="WZz-bz-bkk" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
             </objects>
-            <point key="canvasLocation" x="182" y="603"/>
+            <point key="canvasLocation" x="1100" y="602.7459954233409"/>
+        </scene>
+        <!--Auth View Controller-->
+        <scene sceneID="lbF-Lm-d2g">
+            <objects>
+                <viewController id="MPy-9a-f0I" customClass="AuthViewController" customModule="ImageFeed" customModuleProvider="target" sceneMemberID="viewController">
+                    <view key="view" contentMode="scaleToFill" id="Ole-SM-hgk">
+                        <rect key="frame" x="0.0" y="0.0" width="402" height="874"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <subviews>
+                            <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="L5Y-0k-Xlf">
+                                <rect key="frame" x="16" y="702" width="370" height="48"/>
+                                <color key="backgroundColor" name="YP White (iOS)"/>
+                                <constraints>
+                                    <constraint firstAttribute="height" constant="48" id="Csd-xQ-Bwq"/>
+                                </constraints>
+                                <fontDescription key="fontDescription" type="boldSystem" pointSize="17"/>
+                                <inset key="imageEdgeInsets" minX="0.0" minY="0.0" maxX="2.2250738585072014e-308" maxY="0.0"/>
+                                <state key="normal" title="Войти">
+                                    <color key="titleColor" name="YP Black (iOS)"/>
+                                </state>
+                                <buttonConfiguration key="configuration" style="plain" title="Войти">
+                                    <fontDescription key="titleFontDescription" type="boldSystem" pointSize="17"/>
+                                    <color key="baseForegroundColor" name="YP Black (iOS)"/>
+                                </buttonConfiguration>
+                                <userDefinedRuntimeAttributes>
+                                    <userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius">
+                                        <integer key="value" value="16"/>
+                                    </userDefinedRuntimeAttribute>
+                                    <userDefinedRuntimeAttribute type="boolean" keyPath="layer.masksToBounds" value="YES"/>
+                                </userDefinedRuntimeAttributes>
+                                <connections>
+                                    <segue destination="gkL-Sc-BYo" kind="show" identifier="ShowWebView" id="Qsq-Cm-6yT"/>
+                                </connections>
+                            </button>
+                            <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="auth_screen_logo" translatesAutoresizingMaskIntoConstraints="NO" id="cnk-Ly-n0a">
+                                <rect key="frame" x="171" y="407" width="60" height="60"/>
+                                <constraints>
+                                    <constraint firstAttribute="width" constant="60" id="Z10-bA-om9"/>
+                                    <constraint firstAttribute="height" constant="60" id="gOX-UL-dFv"/>
+                                </constraints>
+                            </imageView>
+                        </subviews>
+                        <viewLayoutGuide key="safeArea" id="SOA-1a-2DD"/>
+                        <color key="backgroundColor" name="YP Black (iOS)"/>
+                        <constraints>
+                            <constraint firstItem="cnk-Ly-n0a" firstAttribute="centerX" secondItem="Ole-SM-hgk" secondAttribute="centerX" id="Ped-3G-f2u"/>
+                            <constraint firstItem="L5Y-0k-Xlf" firstAttribute="leading" secondItem="SOA-1a-2DD" secondAttribute="leading" constant="16" id="RfB-Ic-7Vb"/>
+                            <constraint firstItem="SOA-1a-2DD" firstAttribute="trailing" secondItem="L5Y-0k-Xlf" secondAttribute="trailing" constant="16" id="dMX-ny-mOu"/>
+                            <constraint firstAttribute="bottom" secondItem="L5Y-0k-Xlf" secondAttribute="bottom" constant="124" id="mci-OD-AZn"/>
+                            <constraint firstItem="cnk-Ly-n0a" firstAttribute="centerY" secondItem="Ole-SM-hgk" secondAttribute="centerY" id="nj7-kD-BjE"/>
+                        </constraints>
+                    </view>
+                    <navigationItem key="navigationItem" id="LO6-Lp-eau"/>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="TSF-jt-hxn" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="1100" y="-844"/>
+        </scene>
+        <!--Web View View Controller-->
+        <scene sceneID="DdH-Is-bJW">
+            <objects>
+                <viewController id="gkL-Sc-BYo" customClass="WebViewViewController" customModule="ImageFeed" customModuleProvider="target" sceneMemberID="viewController">
+                    <view key="view" contentMode="scaleToFill" id="iIg-zz-dht">
+                        <rect key="frame" x="0.0" y="0.0" width="402" height="874"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <subviews>
+                            <wkWebView contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="LHo-xJ-5eO">
+                                <rect key="frame" x="0.0" y="116" width="402" height="758"/>
+                                <color key="backgroundColor" name="YP White (iOS)"/>
+                                <wkWebViewConfiguration key="configuration">
+                                    <audiovisualMediaTypes key="mediaTypesRequiringUserActionForPlayback" none="YES"/>
+                                    <wkPreferences key="preferences"/>
+                                </wkWebViewConfiguration>
+                            </wkWebView>
+                            <progressView opaque="NO" contentMode="scaleToFill" verticalHuggingPriority="750" progress="0.5" translatesAutoresizingMaskIntoConstraints="NO" id="Lbo-Je-HwF">
+                                <rect key="frame" x="0.0" y="116" width="402" height="4"/>
+                                <color key="progressTintColor" name="YP Black (iOS)"/>
+                            </progressView>
+                        </subviews>
+                        <viewLayoutGuide key="safeArea" id="lOB-AX-VFn"/>
+                        <color key="backgroundColor" systemColor="systemBackgroundColor"/>
+                        <constraints>
+                            <constraint firstAttribute="trailing" secondItem="LHo-xJ-5eO" secondAttribute="trailing" id="BjW-1e-el1"/>
+                            <constraint firstItem="LHo-xJ-5eO" firstAttribute="leading" secondItem="iIg-zz-dht" secondAttribute="leading" id="Ddn-yB-Hpz"/>
+                            <constraint firstItem="Lbo-Je-HwF" firstAttribute="leading" secondItem="lOB-AX-VFn" secondAttribute="leading" id="Dwy-Vv-0bG"/>
+                            <constraint firstItem="Lbo-Je-HwF" firstAttribute="trailing" secondItem="lOB-AX-VFn" secondAttribute="trailing" id="Tbx-gA-zRf"/>
+                            <constraint firstItem="Lbo-Je-HwF" firstAttribute="top" secondItem="lOB-AX-VFn" secondAttribute="top" id="b5N-1d-vQq"/>
+                            <constraint firstItem="LHo-xJ-5eO" firstAttribute="top" secondItem="lOB-AX-VFn" secondAttribute="top" id="uIC-1z-vFm"/>
+                            <constraint firstAttribute="bottom" secondItem="LHo-xJ-5eO" secondAttribute="bottom" id="vLO-t8-RiD"/>
+                        </constraints>
+                    </view>
+                    <navigationItem key="navigationItem" id="4Mq-8H-Gb2"/>
+                    <connections>
+                        <outlet property="progressView" destination="Lbo-Je-HwF" id="Vd7-lF-nbl"/>
+                        <outlet property="webView" destination="LHo-xJ-5eO" id="LAu-bz-04S"/>
+                    </connections>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="fMg-YW-dAa" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="1868.6567164179103" y="-844.39359267734551"/>
+        </scene>
+        <!--SplashViewController-->
+        <scene sceneID="f7U-EX-Atc">
+            <objects>
+                <viewController id="EKp-ST-eRT" userLabel="SplashViewController" customClass="SplashViewController" customModule="ImageFeed" customModuleProvider="target" sceneMemberID="viewController">
+                    <view key="view" contentMode="scaleToFill" id="gRD-5Y-g3W">
+                        <rect key="frame" x="0.0" y="0.0" width="402" height="874"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <viewLayoutGuide key="safeArea" id="cHY-yq-thk"/>
+                        <color key="backgroundColor" systemColor="systemBackgroundColor"/>
+                    </view>
+                    <connections>
+                        <segue destination="SqN-dZ-M3G" kind="presentation" identifier="ShowAuthenticationScreen" modalPresentationStyle="fullScreen" id="6zP-8Z-DEx"/>
+                    </connections>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="jFv-ku-4T2" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="-697" y="-266"/>
         </scene>
         <!--Tab Bar Controller-->
         <scene sceneID="AU2-Nv-LXD">
             <objects>
-                <tabBarController id="wQD-Lf-edC" sceneMemberID="viewController">
+                <tabBarController storyboardIdentifier="TabBarViewController" id="wQD-Lf-edC" sceneMemberID="viewController">
                     <tabBar key="tabBar" contentMode="scaleToFill" insetsLayoutMarginsFromSafeArea="NO" id="sMW-tA-vM6">
                         <rect key="frame" x="0.0" y="0.0" width="393" height="49"/>
                         <autoresizingMask key="autoresizingMask"/>
@@ -198,12 +317,31 @@
                 </tabBarController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="xc2-9A-2ZM" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
             </objects>
-            <point key="canvasLocation" x="-664" y="275"/>
+            <point key="canvasLocation" x="255.2238805970149" y="274.5995423340961"/>
+        </scene>
+        <!--Navigation Controller-->
+        <scene sceneID="BDC-tD-HeT">
+            <objects>
+                <navigationController automaticallyAdjustsScrollViewInsets="NO" id="SqN-dZ-M3G" sceneMemberID="viewController">
+                    <toolbarItems/>
+                    <navigationBar key="navigationBar" contentMode="scaleToFill" id="zz1-zw-HmE">
+                        <rect key="frame" x="0.0" y="62" width="402" height="54"/>
+                        <autoresizingMask key="autoresizingMask"/>
+                    </navigationBar>
+                    <nil name="viewControllers"/>
+                    <connections>
+                        <segue destination="MPy-9a-f0I" kind="relationship" relationship="rootViewController" id="VDe-eK-A9q"/>
+                    </connections>
+                </navigationController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="CEU-3s-kvp" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="255" y="-844"/>
         </scene>
     </scenes>
     <resources>
         <image name="0" width="1600" height="1059"/>
         <image name="No Active" width="44" height="44"/>
+        <image name="auth_screen_logo" width="60" height="60"/>
         <image name="backward" width="24" height="24"/>
         <image name="sharing" width="50" height="50"/>
         <image name="tab_editorial_active" width="30" height="30"/>
@@ -217,5 +355,8 @@
         <namedColor name="YP White (iOS)">
             <color red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
         </namedColor>
+        <systemColor name="systemBackgroundColor">
+            <color white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+        </systemColor>
     </resources>
 </document>

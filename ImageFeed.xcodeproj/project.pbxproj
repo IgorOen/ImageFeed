@@ -6,8 +6,13 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		D3F5AF8E30ADC3BA002ADEC7 /* WebKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D3F5AF8D30ADC3BA002ADEC7 /* WebKit.framework */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXFileReference section */
 		D32787DB304EE69E00BFDD8F /* ImageFeed.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ImageFeed.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		D3F5AF8D30ADC3BA002ADEC7 /* WebKit.framework */ = {isa = PBXFileReference; name = WebKit.framework; path = System/Library/Frameworks/WebKit.framework; sourceTree = SDKROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -36,6 +41,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				D3F5AF8E30ADC3BA002ADEC7 /* WebKit.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -46,6 +52,7 @@
 			isa = PBXGroup;
 			children = (
 				D32787DD304EE69E00BFDD8F /* ImageFeed */,
+				D3F5AF8C30ADC3BA002ADEC7 /* Frameworks */,
 				D32787DC304EE69E00BFDD8F /* Products */,
 			);
 			sourceTree = "<group>";
@@ -56,6 +63,14 @@
 				D32787DB304EE69E00BFDD8F /* ImageFeed.app */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		D3F5AF8C30ADC3BA002ADEC7 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				D3F5AF8D30ADC3BA002ADEC7 /* WebKit.framework */,
+			);
+			name = Frameworks;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
