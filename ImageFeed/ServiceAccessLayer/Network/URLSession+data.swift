@@ -11,31 +11,47 @@ enum NetworkError: Error {
 extension URLSession {
     func data(
         for request: URLRequest,
-        completion: @escaping(Result<Data, Error>) -> Void
+        completion: @escaping (Result<Data, Error>) -> Void
     ) -> URLSessionTask {
-        let fulfillCompletionOnTheMainThread: (Result<Data, Error>) -> Void = { result in
+        let fulfillCompletionOnTheMainThread: (Result<Data, Error>) -> Void = {
+            result in
             DispatchQueue.main.async {
                 completion(result)
             }
         }
-        
-        let task = dataTask(with: request, completionHandler: { data, response, error in
-            if let data = data, let response = response, let statusCode = (response as? HTTPURLResponse)?.statusCode {
-                if 200 ..< 300 ~= statusCode {
-                    fulfillCompletionOnTheMainThread(.success(data))
-                } else {
-                    print("[dataTask]: NetworkError - код ошибки \(statusCode)")
-                    fulfillCompletionOnTheMainThread(.failure(NetworkError.httpStatusCode(statusCode)))
-                }
+
+        let task = dataTask(
+            with: request,
+            completionHandler: { data, response, error in
+                if let data = data, let response = response,
+                    let statusCode = (response as? HTTPURLResponse)?.statusCode
+                {
+                    if 200..<300 ~= statusCode {
+                        fulfillCompletionOnTheMainThread(.success(data))
+                    } else {
+                        print(
+                            "[dataTask]: NetworkError - код ошибки \(statusCode)"
+                        )
+                        fulfillCompletionOnTheMainThread(
+                            .failure(NetworkError.httpStatusCode(statusCode))
+                        )
+                    }
                 } else if let error = error {
-                    print("[dataTask]: Ошибка запроса: \(error.localizedDescription)")
-                    fulfillCompletionOnTheMainThread(.failure(NetworkError.urlRequestError(error)))
+                    print(
+                        "[dataTask]: Ошибка запроса: \(error.localizedDescription)"
+                    )
+                    fulfillCompletionOnTheMainThread(
+                        .failure(NetworkError.urlRequestError(error))
+                    )
                 } else {
                     print("[dataTask]: Ошибка URLSession")
-                    fulfillCompletionOnTheMainThread(.failure(NetworkError.urlSessionError))
+                    fulfillCompletionOnTheMainThread(
+                        .failure(NetworkError.urlSessionError)
+                    )
                 }
-        })
-        
+            }
+        )
+
         return task
     }
 }
@@ -58,9 +74,13 @@ extension URLSession {
                     completion(.success(decodedObject))
                 } catch {
                     if let decodingError = error as? DecodingError {
-                        print("Ошибка декодирования: \(decodingError), Данные: \(String(data: data, encoding: .utf8) ?? "")")
+                        print(
+                            "Ошибка декодирования: \(decodingError), Данные: \(String(data: data, encoding: .utf8) ?? "")"
+                        )
                     } else {
-                        print("Ошибка декодирования: \(error.localizedDescription), Данные: \(String(data: data, encoding: .utf8) ?? "")")
+                        print(
+                            "Ошибка декодирования: \(error.localizedDescription), Данные: \(String(data: data, encoding: .utf8) ?? "")"
+                        )
                     }
                     completion(.failure(error))
                 }
@@ -74,4 +94,3 @@ extension URLSession {
         return task
     }
 }
-

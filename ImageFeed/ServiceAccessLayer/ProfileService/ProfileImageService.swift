@@ -21,32 +21,51 @@ struct UserResult: Codable {
 }
 
 final class ProfileImageService {
-    // Синглтон
     static let shared = ProfileImageService()
     private init() {}
 
-    static let didChangeNotification = Notification.Name(rawValue: "ProfileImageProviderDidChange")
+    static let didChangeNotification = Notification.Name(
+        rawValue: "ProfileImageProviderDidChange"
+    )
 
-    // Приватное свойство для хранения URL аватарки
     private(set) var avatarURL: String?
 
     private var task: URLSessionTask?
 
-    // Метод для получения аватарки по имени пользователя
-    func fetchProfileImageURL(username: String, completion: @escaping (Result<String, Error>) -> Void) {
+    func fetchProfileImageURL(
+        username: String,
+        completion: @escaping (Result<String, Error>) -> Void
+    ) {
         task?.cancel()
 
         guard let token = OAuth2TokenStorage.shared.token else {
-            completion(.failure(NSError(domain: "ProfileImageService", code: 401, userInfo: [NSLocalizedDescriptionKey: "Authorization token missing"])))
+            completion(
+                .failure(
+                    NSError(
+                        domain: "ProfileImageService",
+                        code: 401,
+                        userInfo: [
+                            NSLocalizedDescriptionKey:
+                                "Authorization token missing"
+                        ]
+                    )
+                )
+            )
             return
         }
 
-        guard let request = makeProfileImageRequest(username: username, token: token) else {
+        guard
+            let request = makeProfileImageRequest(
+                username: username,
+                token: token
+            )
+        else {
             completion(.failure(URLError(.badURL)))
             return
         }
 
-        let task = URLSession.shared.objectTask(for: request) { [weak self] (result: Result<UserResult, Error>) in
+        let task = URLSession.shared.objectTask(for: request) {
+            [weak self] (result: Result<UserResult, Error>) in
             switch result {
             case .success(let result):
                 guard let self = self else { return }
@@ -61,8 +80,10 @@ final class ProfileImageService {
                     )
 
             case .failure(let error):
-                print("[fetchProfileImageURL]: Ошибка запроса: \(error.localizedDescription)")
-                completion(.failure(error)) // Прокидываем ошибку
+                print(
+                    "[fetchProfileImageURL]: Ошибка запроса: \(error.localizedDescription)"
+                )
+                completion(.failure(error))  // Прокидываем ошибку
             }
         }
 
@@ -70,8 +91,12 @@ final class ProfileImageService {
         task.resume()
     }
 
-    private func makeProfileImageRequest(username: String, token: String) -> URLRequest? {
-        guard let url = URL(string: "https://api.unsplash.com/users/\(username)") else {
+    private func makeProfileImageRequest(username: String, token: String)
+        -> URLRequest?
+    {
+        guard
+            let url = URL(string: "https://api.unsplash.com/users/\(username)")
+        else {
             return nil
         }
 
@@ -81,4 +106,3 @@ final class ProfileImageService {
         return request
     }
 }
-

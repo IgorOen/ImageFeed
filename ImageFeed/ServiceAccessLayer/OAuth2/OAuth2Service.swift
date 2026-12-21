@@ -23,9 +23,12 @@ final class OAuth2Service {
         }
     }
 
-    private init() { }
+    private init() {}
 
-    func fetchOAuthToken(_ code: String, completion: @escaping (Result<String, Error>) -> Void) {
+    func fetchOAuthToken(
+        _ code: String,
+        completion: @escaping (Result<String, Error>) -> Void
+    ) {
         assert(Thread.isMainThread)
 
         guard lastCode != code else {
@@ -44,7 +47,8 @@ final class OAuth2Service {
         let requestID = UUID()
         activeRequestID = requestID
 
-        let task = urlSession.objectTask(for: request) { [weak self] (result: Result<OAuthTokenResponseBody, Error>) in
+        let task = urlSession.objectTask(for: request) {
+            [weak self] (result: Result<OAuthTokenResponseBody, Error>) in
             guard let self = self, self.activeRequestID == requestID else {
                 completion(.failure(URLError(.cancelled)))
                 return
@@ -61,7 +65,9 @@ final class OAuth2Service {
                 completion(.success(authToken))
 
             case .failure(let error):
-                print("[fetchOAuthToken]: Ошибка запроса: \(error.localizedDescription)")
+                print(
+                    "[fetchOAuthToken]: Ошибка запроса: \(error.localizedDescription)"
+                )
                 completion(.failure(error))
             }
         }
@@ -72,7 +78,9 @@ final class OAuth2Service {
 
     private func makeOAuthTokenRequest(code: String) -> URLRequest? {
         guard
-            var urlComponents = URLComponents(string: "https://unsplash.com/oauth/token")
+            var urlComponents = URLComponents(
+                string: "https://unsplash.com/oauth/token"
+            )
         else {
             assertionFailure("Failed to create URL")
             return nil

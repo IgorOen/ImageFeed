@@ -1,13 +1,17 @@
 import UIKit
 
 final class TabBarController: UITabBarController {
-    override func awakeFromNib() {
-        super.awakeFromNib()
+    override func viewDidLoad() {
+        super.viewDidLoad()
 
-        let storyboard = UIStoryboard(name: "Main", bundle: .main)
+        overrideUserInterfaceStyle = .dark
+        tabBar.tintColor = UIColor(named: "YP White (iOS)")
 
-        let imagesListViewController = storyboard.instantiateViewController(
-            withIdentifier: "ImagesListViewController"
+        let imagesListViewController = ImagesListViewController()
+        imagesListViewController.tabBarItem = UITabBarItem(
+            title: "",
+            image: UIImage(named: "tab_editorial_active"),
+            selectedImage: nil
         )
 
         let profileViewController = ProfileViewController()
@@ -18,6 +22,8 @@ final class TabBarController: UITabBarController {
             selectedImage: nil
         )
 
-        self.viewControllers = [imagesListViewController, profileViewController]
+        self.viewControllers = [
+            imagesListViewController, profileViewController,
+        ]
     }
 }

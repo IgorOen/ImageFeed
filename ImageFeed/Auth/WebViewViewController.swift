@@ -15,17 +15,49 @@ protocol WebViewViewControllerDelegate: AnyObject {
 }
 
 final class WebViewViewController: UIViewController {
-    @IBOutlet private var webView: WKWebView?
-    @IBOutlet private var progressView: UIProgressView?
+    private let webView = WKWebView()
+    private let progressView = UIProgressView(progressViewStyle: .default)
 
     private var estimatedProgressObservation: NSKeyValueObservation?
-    
+
     weak var delegate: WebViewViewControllerDelegate?
 
     override func viewDidLoad() {
         super.viewDidLoad()
 
-        webView?.navigationDelegate = self
+        view.backgroundColor = UIColor(named: "YP White (iOS)")
+        navigationItem.leftBarButtonItem = UIBarButtonItem(
+            image: UIImage(named: "backward"),
+            style: .plain,
+            target: self,
+            action: #selector(didTapBackButton)
+        )
+        navigationItem.leftBarButtonItem?.tintColor = UIColor(
+            named: "YP Black (iOS)"
+        )
+
+        webView.navigationDelegate = self
+        webView.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(webView)
+        progressView.progressTintColor = UIColor(named: "YP Black (iOS)")
+        progressView.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(progressView)
+
+        NSLayoutConstraint.activate([
+            webView.topAnchor.constraint(
+                equalTo: view.safeAreaLayoutGuide.topAnchor
+            ),
+            webView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            webView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            webView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            progressView.topAnchor.constraint(equalTo: webView.topAnchor),
+            progressView.leadingAnchor.constraint(
+                equalTo: webView.leadingAnchor
+            ),
+            progressView.trailingAnchor.constraint(
+                equalTo: webView.trailingAnchor
+            ),
+        ])
 
         loadAuthView()
 
@@ -53,30 +85,27 @@ final class WebViewViewController: UIViewController {
         }
 
         let request = URLRequest(url: url)
-        webView?.load(request)
+        webView.load(request)
     }
 
-    @IBAction private func didTapBackButton(_ sender: Any?) {
+    @objc private func didTapBackButton() {
         delegate?.webViewViewControllerDidCancel(self)
     }
-    
+
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
-        estimatedProgressObservation = webView?.observe(
+        estimatedProgressObservation = webView.observe(
             \.estimatedProgress,
             options: [],
             changeHandler: { [weak self] _, _ in
                 guard let self = self else { return }
                 self.updateProgress()
-            })
+            }
+        )
         updateProgress()
     }
-    
-    
 
     private func updateProgress() {
-        guard let webView, let progressView else { return }
-        
         progressView.progress = Float(webView.estimatedProgress)
         progressView.isHidden = fabs(webView.estimatedProgress - 1.0) <= 0.0001
     }
@@ -110,4 +139,3 @@ extension WebViewViewController: WKNavigationDelegate {
         }
     }
 }
-

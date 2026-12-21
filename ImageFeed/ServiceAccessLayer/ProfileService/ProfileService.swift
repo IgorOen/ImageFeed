@@ -28,7 +28,10 @@ final class ProfileService {
     private var task: URLSessionTask?
     private let urlSession = URLSession.shared
 
-    func fetchProfile(_ token: String, completion: @escaping (Result<Profile, Error>) -> Void) {
+    func fetchProfile(
+        _ token: String,
+        completion: @escaping (Result<Profile, Error>) -> Void
+    ) {
         task?.cancel()
 
         guard let request = makeProfileRequest(token: token) else {
@@ -40,7 +43,10 @@ final class ProfileService {
             switch result {
             case .success(let data):
                 do {
-                    let profileResult = try JSONDecoder().decode(ProfileResult.self, from: data)
+                    let profileResult = try JSONDecoder().decode(
+                        ProfileResult.self,
+                        from: data
+                    )
 
                     let profile = Profile(
                         username: profileResult.username,
@@ -74,4 +80,3 @@ final class ProfileService {
         return request
     }
 }
-

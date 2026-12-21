@@ -9,6 +9,7 @@ final class SplashViewController: UIViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
+        view.backgroundColor = UIColor(named: "YP Black (iOS)")
         setupImageView()
     }
 
@@ -40,35 +41,19 @@ final class SplashViewController: UIViewController {
 
         NSLayoutConstraint.activate([
             imageView.centerXAnchor.constraint(equalTo: view.centerXAnchor),
-            imageView.centerYAnchor.constraint(equalTo: view.centerYAnchor)
+            imageView.centerYAnchor.constraint(equalTo: view.centerYAnchor),
         ])
     }
 
     private func presentAuthViewController() {
-        let storyboard = UIStoryboard(name: "Main", bundle: .main)
-
-        guard let authViewController = storyboard.instantiateViewController(
-            withIdentifier: "AuthViewController"
-        ) as? AuthViewController else {
-            assertionFailure("Не удалось найти AuthViewController по идентификатору")
-            return
-        }
-
+        let authViewController = AuthViewController()
         authViewController.delegate = self
         authViewController.modalPresentationStyle = .fullScreen
         present(authViewController, animated: true)
     }
 
     private func switchToTabBarController() {
-        guard let window = UIApplication.shared.windows.first else {
-            assertionFailure("Invalid window configuration")
-            return
-        }
-
-        let tabBarController = UIStoryboard(name: "Main", bundle: .main)
-            .instantiateViewController(withIdentifier: "TabBarViewController")
-
-        window.rootViewController = tabBarController
+        view.window?.rootViewController = TabBarController()
     }
 
     private func fetchProfile(token: String) {
@@ -84,13 +69,15 @@ final class SplashViewController: UIViewController {
             self.isFetchingProfile = false
 
             switch result {
-            case let .success(profile):
-                ProfileImageService.shared.fetchProfileImageURL(username: profile.username) { _ in }
+            case .success(let profile):
+                ProfileImageService.shared.fetchProfileImageURL(
+                    username: profile.username
+                ) { _ in }
                 self.switchToTabBarController()
 
-            case let .failure(error):
+            case .failure(let error):
                 print(error)
-                // TODO [Sprint 11] Покажите ошибку получения профиля
+            // TODO [Sprint 11] Покажите ошибку получения профиля
             }
         }
     }
@@ -99,11 +86,5 @@ final class SplashViewController: UIViewController {
 extension SplashViewController: AuthViewControllerDelegate {
     func didAuthenticate(_ vc: AuthViewController) {
         vc.dismiss(animated: true)
-
-        guard let token = storage.token else {
-            return
-        }
-
-        fetchProfile(token: token)
     }
 }
