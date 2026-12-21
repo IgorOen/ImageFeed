@@ -39,6 +39,7 @@ final class ProfileImageService {
         task?.cancel()
 
         guard let token = OAuth2TokenStorage.shared.token else {
+            print("[fetchProfileImageURL]: NSError - отсутствует токен авторизации")
             completion(
                 .failure(
                     NSError(
@@ -59,16 +60,17 @@ final class ProfileImageService {
                 username: username,
                 token: token
             )
-        else {
-            completion(.failure(URLError(.badURL)))
-            return
-        }
+                else {
+                    print("[fetchProfileImageURL]: URLError - некорректный URL")
+                    completion(.failure(URLError(.badURL)))
+                    return
+                }
 
         let task = URLSession.shared.objectTask(for: request) {
             [weak self] (result: Result<UserResult, Error>) in
             switch result {
             case .success(let result):
-                guard let self = self else { return }
+                guard let self else { return }
                 self.avatarURL = result.profileImage.small
                 completion(.success(result.profileImage.small))
 
@@ -83,7 +85,7 @@ final class ProfileImageService {
                 print(
                     "[fetchProfileImageURL]: Ошибка запроса: \(error.localizedDescription)"
                 )
-                completion(.failure(error))  // Прокидываем ошибку
+                completion(.failure(error))
             }
         }
 

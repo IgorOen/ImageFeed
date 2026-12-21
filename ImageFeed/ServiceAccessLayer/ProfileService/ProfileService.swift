@@ -35,6 +35,7 @@ final class ProfileService {
         task?.cancel()
 
         guard let request = makeProfileRequest(token: token) else {
+            print("[fetchProfile]: URLError - некорректный URL")
             completion(.failure(URLError(.badURL)))
             return
         }
@@ -57,10 +58,16 @@ final class ProfileService {
                     self?.profile = profile
                     completion(.success(profile))
                 } catch {
+                    print(
+                        "[fetchProfile]: \(type(of: error)) - \(error)"
+                    )
                     completion(.failure(error))
                 }
-            case .failure(let error):
-                completion(.failure(error))
+                case .failure(let error):
+                    print(
+                        "[fetchProfile]: \(type(of: error)) - \(error.localizedDescription)"
+                    )
+                    completion(.failure(error))
             }
             self?.task = nil
         }

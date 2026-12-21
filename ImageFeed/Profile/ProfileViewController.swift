@@ -27,7 +27,7 @@ final class ProfileViewController: UIViewController {
                 object: nil,
                 queue: .main
             ) { [weak self] _ in
-                guard let self = self else { return }
+                guard let self else { return }
                 self.updateAvatar()
             }
 
@@ -40,8 +40,6 @@ final class ProfileViewController: UIViewController {
             let imageUrl = URL(string: profileImageURL)
         else { return }
 
-        print("imageUrl: \(imageUrl)")
-
         let placeholderImage = UIImage(systemName: "person.circle.fill")?
             .withTintColor(.lightGray, renderingMode: .alwaysOriginal)
             .withConfiguration(
@@ -52,35 +50,26 @@ final class ProfileViewController: UIViewController {
                 )
             )
 
-        let processor = RoundCornerImageProcessor(cornerRadius: 35)  // Радиус для круга
+        let processor = RoundCornerImageProcessor(cornerRadius: 35)
 
         avatarImageView.kf.indicatorType = .activity
-
         avatarImageView.kf.setImage(
             with: imageUrl,
             placeholder: placeholderImage,
             options: [
                 .processor(processor),
-                .scaleFactor(UIScreen.main.scale),  // Учитываем масштаб экрана
-                .cacheOriginalImage,  // Кэшируем оригинал
-                .forceRefresh,  // Игнорируем кэш, чтобы обновить
+                .scaleFactor(UIScreen.main.scale),
+                .cacheOriginalImage,
+                .forceRefresh,
             ]
         ) { result in
             switch result {
-            // Успешная загрузка
-            case .success(let value):
-                // Картинка
-                print(value.image)
-                // Откуда картинка загружена:
-                // - .none — из сети.
-                // - .memory — из кэша оперативной памяти.
-                // - .disk — из дискового кэша.
-                print(value.cacheType)
-                // Информация об источнике.
-                print(value.source)
-            // В случае ошибки
+            case .success:
+                break
             case .failure(let error):
-                print(error)
+                print(
+                    "[updateAvatar]: \(type(of: error)) - \(error.localizedDescription)"
+                )
             }
         }
     }

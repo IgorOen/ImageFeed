@@ -5,7 +5,7 @@ final class SplashViewController: UIViewController {
     private let storage = OAuth2TokenStorage.shared
     private var isFetchingProfile = false
 
-    private var imageView: UIImageView!
+    private let imageView = UIImageView()
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -33,9 +33,7 @@ final class SplashViewController: UIViewController {
     }
 
     private func setupImageView() {
-        let imageSplashScreenLogo = UIImage(named: "splashScreenLogo")
-
-        imageView = UIImageView(image: imageSplashScreenLogo)
+        imageView.image = UIImage(resource: .splashScreenLogo)
         imageView.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(imageView)
 
@@ -65,7 +63,7 @@ final class SplashViewController: UIViewController {
         profileService.fetchProfile(token) { [weak self] result in
             UIBlockingProgressHUD.dismiss()
 
-            guard let self = self else { return }
+            guard let self else { return }
             self.isFetchingProfile = false
 
             switch result {
@@ -76,8 +74,9 @@ final class SplashViewController: UIViewController {
                 self.switchToTabBarController()
 
             case .failure(let error):
-                print(error)
-            // TODO [Sprint 11] Покажите ошибку получения профиля
+                print(
+                    "[fetchProfile]: \(type(of: error)) - \(error.localizedDescription)"
+                )
             }
         }
     }

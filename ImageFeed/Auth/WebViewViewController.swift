@@ -25,21 +25,21 @@ final class WebViewViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
 
-        view.backgroundColor = UIColor(named: "YP White (iOS)")
+        view.backgroundColor = UIColor(resource: .ypWhiteIOS)
         navigationItem.leftBarButtonItem = UIBarButtonItem(
-            image: UIImage(named: "backward"),
+            image: UIImage(resource: .backward),
             style: .plain,
             target: self,
             action: #selector(didTapBackButton)
         )
         navigationItem.leftBarButtonItem?.tintColor = UIColor(
-            named: "YP Black (iOS)"
+            resource: .ypBlackIOS
         )
 
         webView.navigationDelegate = self
         webView.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(webView)
-        progressView.progressTintColor = UIColor(named: "YP Black (iOS)")
+        progressView.progressTintColor = UIColor(resource: .ypBlackIOS)
         progressView.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(progressView)
 
@@ -98,7 +98,7 @@ final class WebViewViewController: UIViewController {
             \.estimatedProgress,
             options: [],
             changeHandler: { [weak self] _, _ in
-                guard let self = self else { return }
+                guard let self else { return }
                 self.updateProgress()
             }
         )
@@ -118,7 +118,6 @@ extension WebViewViewController: WKNavigationDelegate {
         decisionHandler: @escaping (WKNavigationActionPolicy) -> Void
     ) {
         if let code = code(from: navigationAction) {
-            print("OAuth code received, delegate connected:", delegate != nil)
             delegate?.webViewViewController(self, didAuthenticateWithCode: code)
             decisionHandler(.cancel)
         } else {

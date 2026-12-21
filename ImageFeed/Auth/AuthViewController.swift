@@ -6,27 +6,31 @@ protocol AuthViewControllerDelegate: AnyObject {
 
 final class AuthViewController: UIViewController {
     private let oauth2Service = OAuth2Service.shared
+    private let loginButtonTitle = "Войти"
 
     weak var delegate: AuthViewControllerDelegate?
 
     override func viewDidLoad() {
         super.viewDidLoad()
+        setupLayout()
+    }
 
-        view.backgroundColor = UIColor(named: "YP Black (iOS)")
+    private func setupLayout() {
+        view.backgroundColor = UIColor(resource: .ypBlackIOS)
 
-        let logo = UIImageView(image: UIImage(named: "auth_screen_logo"))
+        let logo = UIImageView(image: UIImage(resource: .authScreenLogo))
         logo.contentMode = .scaleAspectFit
         logo.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(logo)
 
         let loginButton = UIButton(type: .system)
-        loginButton.setTitle("Войти", for: .normal)
+        loginButton.setTitle(loginButtonTitle, for: .normal)
         loginButton.setTitleColor(
-            UIColor(named: "YP Black (iOS)"),
+            UIColor(resource: .ypBlackIOS),
             for: .normal
         )
         loginButton.titleLabel?.font = .boldSystemFont(ofSize: 17)
-        loginButton.backgroundColor = UIColor(named: "YP White (iOS)")
+        loginButton.backgroundColor = UIColor(resource: .ypWhiteIOS)
         loginButton.layer.cornerRadius = 16
         loginButton.addTarget(
             self,
@@ -67,6 +71,32 @@ final class AuthViewController: UIViewController {
         navigationController.modalPresentationStyle = .fullScreen
         present(navigationController, animated: true)
     }
+    
+    private func fetchOAuthToken(
+        _ code: String,
+        completion: @escaping (Result<String, Error>) -> Void
+    ) {
+        oauth2Service.fetchOAuthToken(code) { result in
+            completion(result)
+        }
+    }
+
+    private func showAuthErrorAlert() {
+        let alertController = UIAlertController(
+            title: "Что-то пошло не так",
+            message: "Не удалось войти в систему",
+            preferredStyle: .alert
+        )
+
+        let okAction = UIAlertAction(
+            title: "Ок",
+            style: .default,
+            handler: nil
+        )
+
+        alertController.addAction(okAction)
+        present(alertController, animated: true, completion: nil)
+    }
 }
 
 extension AuthViewController: WebViewViewControllerDelegate {
@@ -81,45 +111,21 @@ extension AuthViewController: WebViewViewControllerDelegate {
         fetchOAuthToken(code) { [weak self] result in
             UIBlockingProgressHUD.dismiss()
 
-            guard let self = self else { return }
+            guard let self else { return }
 
             switch result {
             case .success:
                 self.delegate?.didAuthenticate(self)
             case .failure(let error):
                 print(
-                    "Ошибка при аутентификации: \(error.localizedDescription)"
+                    "[AuthViewController]: \(type(of: error)) - \(error.localizedDescription)"
                 )
-                self.showAuthErrorAlert()  // Показываем алерт при ошибке
+                self.showAuthErrorAlert()
             }
         }
     }
 
     func webViewViewControllerDidCancel(_ vc: WebViewViewController) {
         vc.dismiss(animated: true)
-    }
-}
-
-extension AuthViewController {
-    private func fetchOAuthToken(
-        _ code: String,
-        completion: @escaping (Result<String, Error>) -> Void
-    ) {
-        oauth2Service.fetchOAuthToken(code) { result in
-            completion(result)
-        }
-    }
-}
-
-extension AuthViewController {
-    func showAuthErrorAlert() {
-        let alertController = UIAlertController(
-            title: "Что-то пошло не так",
-            message: "Не удалось войти в систему",
-            preferredStyle: .alert
-        )
-        let okAction = UIAlertAction(title: "Ок", style: .default, handler: nil)
-        alertController.addAction(okAction)
-        present(alertController, animated: true, completion: nil)
     }
 }
