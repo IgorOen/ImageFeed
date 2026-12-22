@@ -34,6 +34,11 @@ final class ProfileViewController: UIViewController {
         updateAvatar()
     }
 
+    @objc private func didTapLogoutButton() {
+        ProfileLogoutService.shared.logout()
+        view.window?.rootViewController = SplashViewController()
+    }
+    
     private func updateAvatar() {
         guard
             let profileImageURL = ProfileImageService.shared.avatarURL,
@@ -121,6 +126,13 @@ final class ProfileViewController: UIViewController {
             UIImage(resource: .exit),
             for: .normal
         )
+        
+        logoutButton.addTarget(
+            self,
+            action: #selector(didTapLogoutButton),
+            for: .touchUpInside
+        )
+        
         logoutButton.tintColor = UIColor(
             red: 245.0 / 255.0,
             green: 107.0 / 255.0,

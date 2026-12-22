@@ -1,4 +1,9 @@
+import Kingfisher
 import UIKit
+
+protocol ImagesListCellDelegate: AnyObject {
+    func imageListCellDidTapLike(_ cell: ImagesListCell)
+}
 
 final class ImagesListCell: UITableViewCell {
     static let reuseIdentifier = "ImagesListCell"
@@ -6,17 +11,23 @@ final class ImagesListCell: UITableViewCell {
     let cellImageView = UIImageView()
     let dateLabel = UILabel()
     let likeButton = UIButton(type: .custom)
+    weak var delegate: ImagesListCellDelegate?
 
     override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
         super.init(style: style, reuseIdentifier: reuseIdentifier)
 
         selectionStyle = .none
-        backgroundColor = UIColor(named: "YP Black (iOS)")
+        backgroundColor = UIColor(resource: .ypBlackIOS)
         cellImageView.contentMode = .scaleAspectFill
         cellImageView.layer.cornerRadius = 16
         cellImageView.clipsToBounds = true
         dateLabel.font = .systemFont(ofSize: 17)
-        dateLabel.textColor = UIColor(named: "YP White (iOS)")
+        dateLabel.textColor = UIColor(resource: .ypWhiteIOS)
+        likeButton.addTarget(
+            self,
+            action: #selector(likeButtonClicked),
+            for: .touchUpInside
+        )
 
         for subview in [cellImageView, dateLabel, likeButton] {
             subview.translatesAutoresizingMaskIntoConstraints = false
@@ -65,5 +76,25 @@ final class ImagesListCell: UITableViewCell {
 
     required init?(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
+    }
+
+    override func prepareForReuse() {
+        super.prepareForReuse()
+
+        // Отменяем загрузку, чтобы избежать багов при переиспользовании ячеек
+        cellImageView.kf.cancelDownloadTask()
+    }
+
+    @IBAction private func likeButtonClicked() {
+        delegate?.imageListCellDidTapLike(self)
+    }
+
+    func setIsLiked(_ isLiked: Bool) {
+        let likeImage =
+            isLiked
+            ? UIImage(named: "like_button_on")
+            : UIImage(named: "like_button_off")
+
+        likeButton.setImage(likeImage, for: .normal)
     }
 }

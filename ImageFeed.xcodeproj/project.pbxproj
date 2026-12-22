@@ -24,12 +24,14 @@
 		D323712930CAF8C100BED090 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = D323711630CAF8C100BED090 /* LaunchScreen.storyboard */; };
 		D323712E30D2D44700BED090 /* URLSession+data.swift in Sources */ = {isa = PBXBuildFile; fileRef = D323712D30D2D44700BED090 /* URLSession+data.swift */; };
 		D323713130D3207B00BED090 /* UIBlockingProgressHUD.swift in Sources */ = {isa = PBXBuildFile; fileRef = D323713030D3207B00BED090 /* UIBlockingProgressHUD.swift */; };
+		D35B289730DA8A0B005C0853 /* ProfileLogoutService.swift in Sources */ = {isa = PBXBuildFile; fileRef = D35B289630DA8A0B005C0853 /* ProfileLogoutService.swift */; };
 		D3E71C8430D43B0000B54965 /* ProfileService.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3E71C8330D43B0000B54965 /* ProfileService.swift */; };
 		D3E71C8630D4EE4A00B54965 /* ProfileImageService.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3E71C8530D4EE4A00B54965 /* ProfileImageService.swift */; };
 		D3E71C8930D6BE5300B54965 /* Kingfisher in Frameworks */ = {isa = PBXBuildFile; productRef = D3E71C8830D6BE5300B54965 /* Kingfisher */; };
 		D3E71C8C30D7104000B54965 /* SwiftKeychainWrapper in Frameworks */ = {isa = PBXBuildFile; productRef = D3E71C8B30D7104000B54965 /* SwiftKeychainWrapper */; };
 		D3E71C8E30D9100300B54965 /* TabBarController.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3E71C8D30D9100300B54965 /* TabBarController.swift */; };
 		D3F5AF8E30ADC3BA002ADEC7 /* WebKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D3F5AF8D30ADC3BA002ADEC7 /* WebKit.framework */; };
+		D3F7431230DA6AD600A1E387 /* ImagesListService.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3F7431130DA6AD600A1E387 /* ImagesListService.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -51,10 +53,12 @@
 		D323712D30D2D44700BED090 /* URLSession+data.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "URLSession+data.swift"; sourceTree = "<group>"; };
 		D323713030D3207B00BED090 /* UIBlockingProgressHUD.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UIBlockingProgressHUD.swift; sourceTree = "<group>"; };
 		D32787DB304EE69E00BFDD8F /* ImageFeed.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ImageFeed.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		D35B289630DA8A0B005C0853 /* ProfileLogoutService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileLogoutService.swift; sourceTree = "<group>"; };
 		D3E71C8330D43B0000B54965 /* ProfileService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileService.swift; sourceTree = "<group>"; };
 		D3E71C8530D4EE4A00B54965 /* ProfileImageService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileImageService.swift; sourceTree = "<group>"; };
 		D3E71C8D30D9100300B54965 /* TabBarController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TabBarController.swift; sourceTree = "<group>"; };
 		D3F5AF8D30ADC3BA002ADEC7 /* WebKit.framework */ = {isa = PBXFileReference; name = WebKit.framework; path = System/Library/Frameworks/WebKit.framework; sourceTree = SDKROOT; };
+		D3F7431130DA6AD600A1E387 /* ImagesListService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImagesListService.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -110,9 +114,10 @@
 		D323710C30CAF8C100BED090 /* ServiceAccessLayer */ = {
 			isa = PBXGroup;
 			children = (
-				D3E71C8230D43AF000B54965 /* ProfileService */,
+				D3F7431030DA6ACC00A1E387 /* ImagesListService */,
 				D323712C30D2D42C00BED090 /* Network */,
 				D323710B30CAF8C100BED090 /* OAuth2 */,
+				D3E71C8230D43AF000B54965 /* ProfileService */,
 			);
 			path = ServiceAccessLayer;
 			sourceTree = "<group>";
@@ -192,6 +197,7 @@
 			children = (
 				D3E71C8530D4EE4A00B54965 /* ProfileImageService.swift */,
 				D3E71C8330D43B0000B54965 /* ProfileService.swift */,
+				D35B289630DA8A0B005C0853 /* ProfileLogoutService.swift */,
 			);
 			path = ProfileService;
 			sourceTree = "<group>";
@@ -202,6 +208,14 @@
 				D3F5AF8D30ADC3BA002ADEC7 /* WebKit.framework */,
 			);
 			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		D3F7431030DA6ACC00A1E387 /* ImagesListService */ = {
+			isa = PBXGroup;
+			children = (
+				D3F7431130DA6AD600A1E387 /* ImagesListService.swift */,
+			);
+			path = ImagesListService;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -296,8 +310,10 @@
 				D323712130CAF8C100BED090 /* OAuth2TokenStorage.swift in Sources */,
 				D323712230CAF8C100BED090 /* SingleImageViewController.swift in Sources */,
 				D323712330CAF8C100BED090 /* SplashViewController.swift in Sources */,
+				D35B289730DA8A0B005C0853 /* ProfileLogoutService.swift in Sources */,
 				D3E71C8630D4EE4A00B54965 /* ProfileImageService.swift in Sources */,
 				D323712430CAF8C100BED090 /* AppDelegate.swift in Sources */,
+				D3F7431230DA6AD600A1E387 /* ImagesListService.swift in Sources */,
 				D323712530CAF8C100BED090 /* Constants.swift in Sources */,
 				D323712630CAF8C100BED090 /* SceneDelegate.swift in Sources */,
 				D323713130D3207B00BED090 /* UIBlockingProgressHUD.swift in Sources */,

@@ -71,7 +71,7 @@ final class AuthViewController: UIViewController {
         navigationController.modalPresentationStyle = .fullScreen
         present(navigationController, animated: true)
     }
-    
+
     private func fetchOAuthToken(
         _ code: String,
         completion: @escaping (Result<String, Error>) -> Void

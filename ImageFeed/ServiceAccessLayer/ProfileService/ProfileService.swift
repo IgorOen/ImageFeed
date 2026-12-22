@@ -63,11 +63,11 @@ final class ProfileService {
                     )
                     completion(.failure(error))
                 }
-                case .failure(let error):
-                    print(
-                        "[fetchProfile]: \(type(of: error)) - \(error.localizedDescription)"
-                    )
-                    completion(.failure(error))
+            case .failure(let error):
+                print(
+                    "[fetchProfile]: \(type(of: error)) - \(error.localizedDescription)"
+                )
+                completion(.failure(error))
             }
             self?.task = nil
         }
@@ -76,6 +76,12 @@ final class ProfileService {
         task.resume()
     }
 
+    func clean() {
+        task?.cancel()
+        task = nil
+        profile = nil
+    }
+    
     private func makeProfileRequest(token: String) -> URLRequest? {
         guard let url = URL(string: "https://api.unsplash.com/me") else {
             return nil
