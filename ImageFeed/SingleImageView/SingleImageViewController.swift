@@ -30,13 +30,13 @@ final class SingleImageViewController: UIViewController {
         scrollView.addSubview(imageView)
 
         let backButton = UIButton(type: .custom)
-        backButton.setImage(UIImage(named: "backward"), for: .normal)
+        backButton.setImage(UIImage(resource: .backward), for: .normal)
         backButton.addTarget(
             self,
             action: #selector(didTapBackButton),
             for: .touchUpInside
         )
-        shareButton.setImage(UIImage(named: "sharing"), for: .normal)
+        shareButton.setImage(UIImage(resource: .sharing), for: .normal)
         shareButton.addTarget(
             self,
             action: #selector(didTapShareButton),
@@ -93,6 +93,7 @@ final class SingleImageViewController: UIViewController {
             case .success(let imageResult):
                 self.image = imageResult.image
             case .failure:
+                self.image = UIImage(resource: .placeholder)
                 self.showError()
             }
         }

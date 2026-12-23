@@ -18,7 +18,7 @@ final class ImagesListViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
 
-        tableView.backgroundColor = UIColor(named: "YP Black (iOS)")
+        tableView.backgroundColor = UIColor(resource: .ypBlackIOS)
         tableView.separatorStyle = .none
         tableView.rowHeight = 200
         tableView.contentInset = UIEdgeInsets(
@@ -76,7 +76,7 @@ final class ImagesListViewController: UIViewController {
     private func showLikeErrorAlert() {
         let alertController = UIAlertController(
             title: "Что-то пошло не так",
-            message: "Не удалось изменить состояние лайка",
+            message: "Не удалось изменить состояние лайка. Попробуйте ещё раз",
             preferredStyle: .alert
         )
 
@@ -128,7 +128,7 @@ extension ImagesListViewController {
 
         cell.cellImageView.kf.setImage(
             with: url,
-            placeholder: UIImage(named: "placeholder")
+            placeholder: UIImage(resource: .placeholder)
         ) { [weak self] result in
             guard let self else { return }
 

@@ -2,7 +2,7 @@ import CoreGraphics
 import Foundation
 
 struct UrlsResult: Codable {
-    let thumb: String
+    let regular: String
     let full: String
 }
 
@@ -47,6 +47,7 @@ final class ImagesListService {
     private var lastLoadedPage: Int?
     private var task: URLSessionTask?
     private let urlSession = URLSession.shared
+    private let dateFormatter = ISO8601DateFormatter()
 
     func fetchPhotosNextPage() {
         guard task == nil else { return }
@@ -54,6 +55,9 @@ final class ImagesListService {
         let nextPage = (lastLoadedPage ?? 0) + 1
 
         guard let token = OAuth2TokenStorage.shared.token else {
+            print(
+                "[ImagesListService.fetchPhotosNextPage]: NetworkError - отсутствует токен авторизации, page: \(nextPage)"
+            )
             return
         }
 
@@ -63,6 +67,9 @@ final class ImagesListService {
                 token: token
             )
         else {
+            print(
+                "[ImagesListService.fetchPhotosNextPage]: NetworkError - некорректный запрос, page: \(nextPage)"
+            )
             return
         }
 
@@ -74,8 +81,6 @@ final class ImagesListService {
 
             switch result {
             case .success(let results):
-                let dateFormatter = ISO8601DateFormatter()
-
                 let newPhotos = results.map { result in
                     Photo(
                         id: result.id,
@@ -84,10 +89,10 @@ final class ImagesListService {
                             height: result.height
                         ),
                         createdAt: result.createdAt.flatMap {
-                            dateFormatter.date(from: $0)
+                            self.dateFormatter.date(from: $0)
                         },
                         welcomeDescription: result.description,
-                        thumbImageURL: result.urls.thumb,
+                        thumbImageURL: result.urls.regular,
                         largeImageURL: result.urls.full,
                         isLiked: result.likedByUser
                     )
@@ -103,7 +108,7 @@ final class ImagesListService {
 
             case .failure(let error):
                 print(
-                    "[fetchPhotosNextPage]: \(type(of: error)) - \(error.localizedDescription)"
+                    "[ImagesListService.fetchPhotosNextPage]: \(type(of: error)) - \(error), page: \(nextPage)"
                 )
             }
         }
@@ -118,6 +123,9 @@ final class ImagesListService {
         _ completion: @escaping (Result<Void, Error>) -> Void
     ) {
         guard let token = OAuth2TokenStorage.shared.token else {
+            print(
+                "[ImagesListService.changeLike]: NetworkError - отсутствует токен авторизации, photoId: \(photoId), isLike: \(isLike)"
+            )
             completion(.failure(NetworkError.invalidRequest))
             return
         }
@@ -128,6 +136,9 @@ final class ImagesListService {
                     "\(Constants.defaultBaseURLString)/photos/\(photoId)/like"
             )
         else {
+            print(
+                "[ImagesListService.changeLike]: NetworkError - некорректный URL, photoId: \(photoId), isLike: \(isLike)"
+            )
             completion(.failure(NetworkError.invalidRequest))
             return
         }
@@ -168,7 +179,7 @@ final class ImagesListService {
 
             case .failure(let error):
                 print(
-                    "[changeLike]: \(type(of: error)) - \(error.localizedDescription)"
+                    "[ImagesListService.changeLike]: \(type(of: error)) - \(error), photoId: \(photoId), isLike: \(isLike)"
                 )
                 completion(.failure(error))
             }

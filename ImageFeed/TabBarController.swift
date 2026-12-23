@@ -5,12 +5,12 @@ final class TabBarController: UITabBarController {
         super.viewDidLoad()
 
         overrideUserInterfaceStyle = .dark
-        tabBar.tintColor = UIColor(named: "YP White (iOS)")
+        tabBar.tintColor = UIColor(resource: .ypWhiteIOS)
 
         let imagesListViewController = ImagesListViewController()
         imagesListViewController.tabBarItem = UITabBarItem(
             title: "",
-            image: UIImage(named: "tab_editorial_active"),
+            image: UIImage(resource: .tabEditorialActive),
             selectedImage: nil
         )
 
@@ -18,7 +18,7 @@ final class TabBarController: UITabBarController {
 
         profileViewController.tabBarItem = UITabBarItem(
             title: "",
-            image: UIImage(named: "tab_profile_active"),
+            image: UIImage(resource: .tabProfileActive),
             selectedImage: nil
         )
 
