@@ -34,6 +34,33 @@ final class ProfileViewController: UIViewController {
         updateAvatar()
     }
 
+    @objc private func didTapLogoutButton() {
+        let alertController = UIAlertController(
+            title: "Уверены что хотите выйти?",
+            message: "Оставайтесь!",
+            preferredStyle: .alert
+        )
+
+        let yesAction = UIAlertAction(
+            title: "Да",
+            style: .default
+        ) { [weak self] _ in
+            ProfileLogoutService.shared.logout()
+            self?.view.window?.rootViewController = SplashViewController()
+        }
+
+        let noAction = UIAlertAction(
+            title: "Нет",
+            style: .default,
+            handler: nil
+        )
+
+        alertController.addAction(yesAction)
+        alertController.addAction(noAction)
+
+        present(alertController, animated: true, completion: nil)
+    }
+    
     private func updateAvatar() {
         guard
             let profileImageURL = ProfileImageService.shared.avatarURL,
@@ -41,7 +68,10 @@ final class ProfileViewController: UIViewController {
         else { return }
 
         let placeholderImage = UIImage(systemName: "person.circle.fill")?
-            .withTintColor(.lightGray, renderingMode: .alwaysOriginal)
+            .withTintColor(
+                UIColor(resource: .ypGrayIOS),
+                renderingMode: .alwaysOriginal
+            )
             .withConfiguration(
                 UIImage.SymbolConfiguration(
                     pointSize: 70,
@@ -90,12 +120,7 @@ final class ProfileViewController: UIViewController {
     }
 
     private func configureAppearance() {
-        view.backgroundColor = UIColor(
-            red: 26.0 / 255.0,
-            green: 27.0 / 255.0,
-            blue: 34.0 / 255.0,
-            alpha: 1
-        )
+        view.backgroundColor = UIColor(resource: .ypBlackIOS)
 
         avatarImageView.image = UIImage(resource: .avatar)
         avatarImageView.contentMode = .scaleAspectFill
@@ -104,29 +129,31 @@ final class ProfileViewController: UIViewController {
 
         nameLabel.text = "Екатерина Новикова"
         nameLabel.font = .boldSystemFont(ofSize: 23)
-        nameLabel.textColor = .white
+        nameLabel.textColor = UIColor(resource: .ypWhiteIOS)
         nameLabel.numberOfLines = 0
 
         loginLabel.text = "@ekaterina_nov"
         loginLabel.font = .systemFont(ofSize: 13)
-        loginLabel.textColor = .gray
+        loginLabel.textColor = UIColor(resource: .ypGrayIOS)
         loginLabel.numberOfLines = 0
 
         bioLabel.text = "Hello, world!"
         bioLabel.font = .systemFont(ofSize: 13)
-        bioLabel.textColor = .white
+        bioLabel.textColor = UIColor(resource: .ypWhiteIOS)
         bioLabel.numberOfLines = 0
 
         logoutButton.setImage(
             UIImage(resource: .exit),
             for: .normal
         )
-        logoutButton.tintColor = UIColor(
-            red: 245.0 / 255.0,
-            green: 107.0 / 255.0,
-            blue: 108.0 / 255.0,
-            alpha: 1
+        
+        logoutButton.addTarget(
+            self,
+            action: #selector(didTapLogoutButton),
+            for: .touchUpInside
         )
+        
+        logoutButton.tintColor = UIColor(resource: .ypRedIOS)
     }
 
     private func addSubviews() {

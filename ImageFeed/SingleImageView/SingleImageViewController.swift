@@ -1,6 +1,9 @@
+import Kingfisher
 import UIKit
 
 final class SingleImageViewController: UIViewController {
+    var fullImageURL: URL?
+    
     var image: UIImage? {
         didSet {
             if isViewLoaded {
@@ -18,7 +21,7 @@ final class SingleImageViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
 
-        view.backgroundColor = UIColor(named: "YP Black (iOS)")
+        view.backgroundColor = UIColor(resource: .ypBlackIOS)
         scrollView.delegate = self
         scrollView.contentInsetAdjustmentBehavior = .never
         scrollView.minimumZoomScale = 0.1
@@ -27,13 +30,13 @@ final class SingleImageViewController: UIViewController {
         scrollView.addSubview(imageView)
 
         let backButton = UIButton(type: .custom)
-        backButton.setImage(UIImage(named: "backward"), for: .normal)
+        backButton.setImage(UIImage(resource: .backward), for: .normal)
         backButton.addTarget(
             self,
             action: #selector(didTapBackButton),
             for: .touchUpInside
         )
-        shareButton.setImage(UIImage(named: "sharing"), for: .normal)
+        shareButton.setImage(UIImage(resource: .sharing), for: .normal)
         shareButton.addTarget(
             self,
             action: #selector(didTapShareButton),
@@ -73,6 +76,53 @@ final class SingleImageViewController: UIViewController {
             shareButton.widthAnchor.constraint(equalToConstant: 74),
             shareButton.heightAnchor.constraint(equalToConstant: 64),
         ])
+        
+        loadImage()
+    }
+    
+    private func loadImage() {
+        guard let fullImageURL else { return }
+
+        UIBlockingProgressHUD.show()
+
+        imageView.kf.setImage(with: fullImageURL) { [weak self] result in
+            UIBlockingProgressHUD.dismiss()
+
+            guard let self = self else { return }
+            switch result {
+            case .success(let imageResult):
+                self.image = imageResult.image
+            case .failure:
+                self.image = UIImage(resource: .placeholder)
+                self.showError()
+            }
+        }
+    }
+    
+    private func showError() {
+        let alertController = UIAlertController(
+            title: "Что-то пошло не так.",
+            message: "Попробовать ещё раз?",
+            preferredStyle: .alert
+        )
+
+        let cancelAction = UIAlertAction(
+            title: "Не надо",
+            style: .cancel,
+            handler: nil
+        )
+
+        let retryAction = UIAlertAction(
+            title: "Повторить",
+            style: .default
+        ) { [weak self] _ in
+            self?.loadImage()
+        }
+
+        alertController.addAction(cancelAction)
+        alertController.addAction(retryAction)
+
+        present(alertController, animated: true, completion: nil)
     }
 
     override func viewDidLayoutSubviews() {

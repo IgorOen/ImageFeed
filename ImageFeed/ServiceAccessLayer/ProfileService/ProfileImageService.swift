@@ -39,7 +39,9 @@ final class ProfileImageService {
         task?.cancel()
 
         guard let token = OAuth2TokenStorage.shared.token else {
-            print("[fetchProfileImageURL]: NSError - отсутствует токен авторизации")
+            print(
+                "[fetchProfileImageURL]: NSError - отсутствует токен авторизации"
+            )
             completion(
                 .failure(
                     NSError(
@@ -60,11 +62,11 @@ final class ProfileImageService {
                 username: username,
                 token: token
             )
-                else {
-                    print("[fetchProfileImageURL]: URLError - некорректный URL")
-                    completion(.failure(URLError(.badURL)))
-                    return
-                }
+        else {
+            print("[fetchProfileImageURL]: URLError - некорректный URL")
+            completion(.failure(URLError(.badURL)))
+            return
+        }
 
         let task = URLSession.shared.objectTask(for: request) {
             [weak self] (result: Result<UserResult, Error>) in
@@ -93,6 +95,12 @@ final class ProfileImageService {
         task.resume()
     }
 
+    func clean() {
+        task?.cancel()
+        task = nil
+        avatarURL = nil
+    }
+    
     private func makeProfileImageRequest(username: String, token: String)
         -> URLRequest?
     {
@@ -103,7 +111,7 @@ final class ProfileImageService {
         }
 
         var request = URLRequest(url: url)
-        request.httpMethod = "GET"
+        request.httpMethod = HTTPMethod.get.rawValue
         request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         return request
     }
