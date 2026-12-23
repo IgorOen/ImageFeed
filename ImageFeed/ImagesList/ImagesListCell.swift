@@ -74,8 +74,9 @@ final class ImagesListCell: UITableViewCell {
         ])
     }
 
+    @available(*, unavailable)
     required init?(coder: NSCoder) {
-        fatalError("init(coder:) has not been implemented")
+        nil
     }
 
     override func prepareForReuse() {
@@ -90,11 +91,7 @@ final class ImagesListCell: UITableViewCell {
     }
 
     func setIsLiked(_ isLiked: Bool) {
-        let likeImage =
-            isLiked
-            ? UIImage(resource: .likeButtonOn)
-            : UIImage(resource: .likeButtonOff)
-
+        let likeImage = UIImage(resource: isLiked ? .likeButtonOn : .likeButtonOff)
         likeButton.setImage(likeImage, for: .normal)
     }
 }

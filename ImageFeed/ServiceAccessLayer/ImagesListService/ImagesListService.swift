@@ -16,12 +16,8 @@ struct PhotoResult: Codable {
     let likedByUser: Bool
 
     private enum CodingKeys: String, CodingKey {
-        case id
-        case width
-        case height
+        case id, width, height, description, urls
         case createdAt = "created_at"
-        case description
-        case urls
         case likedByUser = "liked_by_user"
     }
 }
@@ -39,9 +35,7 @@ struct Photo {
 final class ImagesListService {
     static let shared = ImagesListService()
 
-    static let didChangeNotification = Notification.Name(
-        rawValue: "ImagesListServiceDidChange"
-    )
+    static let didChangeNotification = Notification.Name("ImagesListServiceDidChange")
 
     private(set) var photos: [Photo] = []
     private var lastLoadedPage: Int?
@@ -144,7 +138,7 @@ final class ImagesListService {
         }
 
         var request = URLRequest(url: url)
-        request.httpMethod = isLike ? "POST" : "DELETE"
+        request.httpMethod = isLike ? HTTPMethod.post.rawValue : HTTPMethod.delete.rawValue
         request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
 
         let task = urlSession.data(for: request) { [weak self] result in
@@ -214,16 +208,8 @@ final class ImagesListService {
         }
 
         var request = URLRequest(url: url)
-        request.httpMethod = "GET"
+        request.httpMethod = HTTPMethod.get.rawValue
         request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         return request
-    }
-}
-
-extension Array {
-    func withReplaced(itemAt index: Int, newValue: Element) -> [Element] {
-        var copy = self
-        copy[index] = newValue
-        return copy
     }
 }
