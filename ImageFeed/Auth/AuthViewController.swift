@@ -5,53 +5,122 @@ protocol AuthViewControllerDelegate: AnyObject {
 }
 
 final class AuthViewController: UIViewController {
-    private let showWebViewSegueIdentifier = "ShowWebView"
     private let oauth2Service = OAuth2Service.shared
-    private let storage = OAuth2TokenStorage()
-    
+    private let loginButtonTitle = "Войти"
+
     weak var delegate: AuthViewControllerDelegate?
-    
+
     override func viewDidLoad() {
         super.viewDidLoad()
-        
-        configureBackButton()
+        setupLayout()
+    }
+
+    private func setupLayout() {
+        view.backgroundColor = UIColor(resource: .ypBlackIOS)
+
+        let logo = UIImageView(image: UIImage(resource: .authScreenLogo))
+        logo.contentMode = .scaleAspectFit
+        logo.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(logo)
+
+        let loginButton = UIButton(type: .system)
+        loginButton.setTitle(loginButtonTitle, for: .normal)
+        loginButton.setTitleColor(
+            UIColor(resource: .ypBlackIOS),
+            for: .normal
+        )
+        loginButton.titleLabel?.font = .boldSystemFont(ofSize: 17)
+        loginButton.backgroundColor = UIColor(resource: .ypWhiteIOS)
+        loginButton.layer.cornerRadius = 16
+        loginButton.addTarget(
+            self,
+            action: #selector(didTapLogin),
+            for: .touchUpInside
+        )
+        loginButton.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(loginButton)
+
+        let safeArea = view.safeAreaLayoutGuide
+        NSLayoutConstraint.activate([
+            logo.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+            logo.centerYAnchor.constraint(equalTo: view.centerYAnchor),
+            logo.widthAnchor.constraint(equalToConstant: 60),
+            logo.heightAnchor.constraint(equalToConstant: 60),
+            loginButton.leadingAnchor.constraint(
+                equalTo: safeArea.leadingAnchor,
+                constant: 16
+            ),
+            loginButton.trailingAnchor.constraint(
+                equalTo: safeArea.trailingAnchor,
+                constant: -16
+            ),
+            loginButton.bottomAnchor.constraint(
+                equalTo: view.bottomAnchor,
+                constant: -124
+            ),
+            loginButton.heightAnchor.constraint(equalToConstant: 48),
+        ])
+    }
+
+    @objc private func didTapLogin() {
+        let webViewController = WebViewViewController()
+        webViewController.delegate = self
+        let navigationController = UINavigationController(
+            rootViewController: webViewController
+        )
+        navigationController.modalPresentationStyle = .fullScreen
+        present(navigationController, animated: true)
     }
     
-    override func prepare(for segue: UIStoryboardSegue, sender: Any?) {
-        if segue.identifier == showWebViewSegueIdentifier {
-            guard
-                let webViewViewController = segue.destination as? WebViewViewController
-            else {
-                assertionFailure("Failed to prepare for \(showWebViewSegueIdentifier)")
-                return
-            }
-            webViewViewController.delegate = self
-        } else {
-            super.prepare(for: segue, sender: sender)
+    private func fetchOAuthToken(
+        _ code: String,
+        completion: @escaping (Result<String, Error>) -> Void
+    ) {
+        oauth2Service.fetchOAuthToken(code) { result in
+            completion(result)
         }
     }
-    
-    private func configureBackButton() {
-        navigationController?.navigationBar.backIndicatorImage = UIImage(named: "nav_back_button")
-        navigationController?.navigationBar.backIndicatorTransitionMaskImage = UIImage(named: "nav_back_button")
-        navigationItem.backBarButtonItem = UIBarButtonItem(title: "", style: .plain, target: nil, action: nil)
-        navigationItem.backBarButtonItem?.tintColor = UIColor(named: "ypBlack")
+
+    private func showAuthErrorAlert() {
+        let alertController = UIAlertController(
+            title: "Что-то пошло не так",
+            message: "Не удалось войти в систему",
+            preferredStyle: .alert
+        )
+
+        let okAction = UIAlertAction(
+            title: "Ок",
+            style: .default,
+            handler: nil
+        )
+
+        alertController.addAction(okAction)
+        present(alertController, animated: true, completion: nil)
     }
 }
 
 extension AuthViewController: WebViewViewControllerDelegate {
-    func webViewViewController(_ vc: WebViewViewController, didAuthenticateWithCode code: String) {
-        vc.navigationController?.popViewController(animated: false)
-        
+    func webViewViewController(
+        _ vc: WebViewViewController,
+        didAuthenticateWithCode code: String
+    ) {
+        vc.dismiss(animated: false)
+
+        UIBlockingProgressHUD.show()
+
         fetchOAuthToken(code) { [weak self] result in
-            guard let self = self else { return }
-            
+            UIBlockingProgressHUD.dismiss()
+
+            guard let self else { return }
+
             switch result {
-            case .success(let token):
-                self.storage.token = token
+            case .success:
                 self.delegate?.didAuthenticate(self)
-            case .failure:
-                break
+            case .failure(let error):
+                print(
+                    "[AuthViewController]: \(type(of: error)) - \(error.localizedDescription)"
+                )
+                self.showAuthErrorAlert()
             }
         }
     }
@@ -60,12 +129,3 @@ extension AuthViewController: WebViewViewControllerDelegate {
         vc.dismiss(animated: true)
     }
 }
-
-extension AuthViewController {
-    private func fetchOAuthToken(_ code: String, completion: @escaping (Result<String, Error>) -> Void) {
-        oauth2Service.fetchAuthToken(code) { result in
-            completion(result)
-        }
-    }
-}
-
