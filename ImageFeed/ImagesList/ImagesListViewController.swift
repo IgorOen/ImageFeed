@@ -1,9 +1,22 @@
 import Kingfisher
 import UIKit
 
-final class ImagesListViewController: UIViewController {
+protocol ImagesListViewControllerProtocol: AnyObject {
+    var presenter: ImagesListPresenterProtocol? { get set }
+
+    func updateTableViewAnimated(photos: [Photo])
+    func showProgress()
+    func dismissProgress()
+    func updateLike(photoId: String)
+    func showLikeErrorAlert()
+}
+
+final class ImagesListViewController: UIViewController,
+    ImagesListViewControllerProtocol
+{
+    var presenter: ImagesListPresenterProtocol?
+
     private let tableView = UITableView()
-    private let imagesListService = ImagesListService.shared
     private var imagesListServiceObserver: NSObjectProtocol?
     private var photos: [Photo] = []
     private var loadedPhotoIDs: Set<String> = []
@@ -52,16 +65,17 @@ final class ImagesListViewController: UIViewController {
                 queue: .main
             ) { [weak self] _ in
                 guard let self else { return }
-                self.updateTableViewAnimated()
+                self.presenter?.didUpdatePhotos()
             }
 
-        imagesListService.fetchPhotosNextPage()
+        presenter?.viewDidLoad()
     }
 
-    func updateTableViewAnimated() {
-        let oldCount = photos.count
-        let newCount = imagesListService.photos.count
-        photos = imagesListService.photos
+    func updateTableViewAnimated(photos: [Photo]) {
+        let oldCount = self.photos.count
+        let newCount = photos.count
+        self.photos = photos
+
         if oldCount != newCount {
             tableView.performBatchUpdates {
                 let indexPaths = (oldCount..<newCount).map { i in
@@ -73,7 +87,7 @@ final class ImagesListViewController: UIViewController {
         }
     }
 
-    private func showLikeErrorAlert() {
+    func showLikeErrorAlert() {
         let alertController = UIAlertController(
             title: "Что-то пошло не так",
             message: "Не удалось изменить состояние лайка. Попробуйте ещё раз",
@@ -205,36 +219,36 @@ extension ImagesListViewController: UITableViewDelegate {
         willDisplay cell: UITableViewCell,
         forRowAt indexPath: IndexPath
     ) {
-        if indexPath.row == photos.count - 1 {
-            imagesListService.fetchPhotosNextPage()
-        }
+        presenter?.willDisplayRow(
+            indexPath.row,
+            photosCount: photos.count
+        )
     }
 }
 
 extension ImagesListViewController: ImagesListCellDelegate {
-
     func imageListCellDidTapLike(_ cell: ImagesListCell) {
-
         guard let indexPath = tableView.indexPath(for: cell) else { return }
-        let photo = photos[indexPath.row]
 
+        presenter?.didTapLike(photos[indexPath.row])
+    }
+
+    func showProgress() {
         UIBlockingProgressHUD.show()
+    }
 
-        imagesListService.changeLike(photoId: photo.id, isLike: !photo.isLiked)
-        { result in
-            switch result {
-            case .success:
-                self.photos = self.imagesListService.photos
+    func dismissProgress() {
+        UIBlockingProgressHUD.dismiss()
+    }
 
-                cell.setIsLiked(self.photos[indexPath.row].isLiked)
-
-                UIBlockingProgressHUD.dismiss()
-
-            case .failure:
-                UIBlockingProgressHUD.dismiss()
-
-                self.showLikeErrorAlert()
-            }
+    func updateLike(photoId: String) {
+        guard let row = photos.firstIndex(where: { $0.id == photoId }) else {
+            return
         }
+
+        let indexPath = IndexPath(row: row, section: 0)
+        let cell = tableView.cellForRow(at: indexPath) as? ImagesListCell
+
+        cell?.setIsLiked(photos[row].isLiked)
     }
 }

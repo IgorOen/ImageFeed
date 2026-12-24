@@ -27,9 +27,11 @@ final class SingleImageViewController: UIViewController {
         scrollView.minimumZoomScale = 0.1
         scrollView.maximumZoomScale = 1.25
         imageView.contentMode = .scaleAspectFill
+        imageView.isAccessibilityElement = true
         scrollView.addSubview(imageView)
 
         let backButton = UIButton(type: .custom)
+        backButton.accessibilityIdentifier = "nav back button white"
         backButton.setImage(UIImage(resource: .backward), for: .normal)
         backButton.addTarget(
             self,

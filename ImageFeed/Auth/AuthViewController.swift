@@ -24,6 +24,7 @@ final class AuthViewController: UIViewController {
         view.addSubview(logo)
 
         let loginButton = UIButton(type: .system)
+        loginButton.accessibilityIdentifier = "Authenticate"
         loginButton.setTitle(loginButtonTitle, for: .normal)
         loginButton.setTitleColor(
             UIColor(resource: .ypBlackIOS),
@@ -64,7 +65,13 @@ final class AuthViewController: UIViewController {
 
     @objc private func didTapLogin() {
         let webViewController = WebViewViewController()
+        let authHelper = AuthHelper()
+        let webViewPresenter = WebViewPresenter(authHelper: authHelper)
+
+        webViewController.presenter = webViewPresenter
+        webViewPresenter.view = webViewController
         webViewController.delegate = self
+
         let navigationController = UINavigationController(
             rootViewController: webViewController
         )
