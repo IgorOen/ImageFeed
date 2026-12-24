@@ -93,5 +93,8 @@ final class ImagesListCell: UITableViewCell {
     func setIsLiked(_ isLiked: Bool) {
         let likeImage = UIImage(resource: isLiked ? .likeButtonOn : .likeButtonOff)
         likeButton.setImage(likeImage, for: .normal)
+        likeButton.accessibilityIdentifier = isLiked
+            ? "like button on"
+            : "like button off"
     }
 }

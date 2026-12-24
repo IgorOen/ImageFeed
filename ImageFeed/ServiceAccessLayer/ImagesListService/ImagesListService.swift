@@ -39,12 +39,13 @@ final class ImagesListService {
 
     private(set) var photos: [Photo] = []
     private var lastLoadedPage: Int?
+    private var isLastPage = false
     private var task: URLSessionTask?
     private let urlSession = URLSession.shared
     private let dateFormatter = ISO8601DateFormatter()
 
     func fetchPhotosNextPage() {
-        guard task == nil else { return }
+        guard task == nil, !isLastPage else { return }
 
         let nextPage = (lastLoadedPage ?? 0) + 1
 
@@ -75,6 +76,8 @@ final class ImagesListService {
 
             switch result {
             case .success(let results):
+                self.isLastPage = results.count < 10
+
                 let newPhotos = results.map { result in
                     Photo(
                         id: result.id,
@@ -146,13 +149,10 @@ final class ImagesListService {
 
             switch result {
             case .success:
-                // Поиск индекса элемента
                 if let index = self.photos.firstIndex(where: {
                     $0.id == photoId
                 }) {
-                    // Текущий элемент
                     let photo = self.photos[index]
-                    // Копия элемента с инвертированным значением isLiked.
                     let newPhoto = Photo(
                         id: photo.id,
                         size: photo.size,
@@ -162,7 +162,6 @@ final class ImagesListService {
                         largeImageURL: photo.largeImageURL,
                         isLiked: !photo.isLiked
                     )
-                    // Заменяем элемент в массиве.
                     self.photos = self.photos.withReplaced(
                         itemAt: index,
                         newValue: newPhoto
@@ -187,6 +186,7 @@ final class ImagesListService {
         task = nil
         photos = []
         lastLoadedPage = nil
+        isLastPage = false
     }
     
     private func makePhotosRequest(page: Int, token: String) -> URLRequest? {

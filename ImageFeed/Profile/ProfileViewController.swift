@@ -1,7 +1,24 @@
 import Kingfisher
 import UIKit
 
-final class ProfileViewController: UIViewController {
+protocol ProfileViewControllerProtocol: AnyObject {
+    var presenter: ProfilePresenterProtocol? { get set }
+
+    func updateProfileDetails(
+        name: String,
+        loginName: String,
+        bio: String?
+    )
+
+    func updateAvatar(url: URL)
+    func showLogoutAlert()
+    func switchToSplashViewController()
+}
+
+final class ProfileViewController: UIViewController,
+    ProfileViewControllerProtocol
+{
+    var presenter: ProfilePresenterProtocol?
 
     private lazy var avatarImageView = UIImageView()
     private lazy var nameLabel = UILabel()
@@ -17,10 +34,6 @@ final class ProfileViewController: UIViewController {
         addSubviews()
         setupConstraints()
 
-        if let profile = ProfileService.shared.profile {
-            updateProfileDetails(profile: profile)
-        }
-
         profileImageServiceObserver = NotificationCenter.default
             .addObserver(
                 forName: ProfileImageService.didChangeNotification,
@@ -28,13 +41,17 @@ final class ProfileViewController: UIViewController {
                 queue: .main
             ) { [weak self] _ in
                 guard let self else { return }
-                self.updateAvatar()
+                self.presenter?.updateAvatar()
             }
 
-        updateAvatar()
+        presenter?.viewDidLoad()
     }
 
     @objc private func didTapLogoutButton() {
+        presenter?.didTapLogoutButton()
+    }
+
+    func showLogoutAlert() {
         let alertController = UIAlertController(
             title: "Уверены что хотите выйти?",
             message: "Оставайтесь!",
@@ -45,8 +62,7 @@ final class ProfileViewController: UIViewController {
             title: "Да",
             style: .default
         ) { [weak self] _ in
-            ProfileLogoutService.shared.logout()
-            self?.view.window?.rootViewController = SplashViewController()
+            self?.presenter?.logout()
         }
 
         let noAction = UIAlertAction(
@@ -60,13 +76,12 @@ final class ProfileViewController: UIViewController {
 
         present(alertController, animated: true, completion: nil)
     }
-    
-    private func updateAvatar() {
-        guard
-            let profileImageURL = ProfileImageService.shared.avatarURL,
-            let imageUrl = URL(string: profileImageURL)
-        else { return }
 
+    func switchToSplashViewController() {
+        view.window?.rootViewController = SplashViewController()
+    }
+
+    func updateAvatar(url: URL) {
         let placeholderImage = UIImage(systemName: "person.circle.fill")?
             .withTintColor(
                 UIColor(resource: .ypGrayIOS),
@@ -84,7 +99,7 @@ final class ProfileViewController: UIViewController {
 
         avatarImageView.kf.indicatorType = .activity
         avatarImageView.kf.setImage(
-            with: imageUrl,
+            with: url,
             placeholder: placeholderImage,
             options: [
                 .processor(processor),
@@ -104,19 +119,14 @@ final class ProfileViewController: UIViewController {
         }
     }
 
-    private func updateProfileDetails(profile: Profile) {
-        nameLabel.text =
-            profile.name.isEmpty
-            ? "Имя не указано"
-            : profile.name
-        loginLabel.text =
-            profile.loginName.isEmpty
-            ? "@неизвестный_пользователь"
-            : profile.loginName
-        bioLabel.text =
-            (profile.bio?.isEmpty ?? true)
-            ? "Профиль не заполнен"
-            : profile.bio
+    func updateProfileDetails(
+        name: String,
+        loginName: String,
+        bio: String?
+    ) {
+        nameLabel.text = name
+        loginLabel.text = loginName
+        bioLabel.text = bio
     }
 
     private func configureAppearance() {
@@ -147,12 +157,14 @@ final class ProfileViewController: UIViewController {
             for: .normal
         )
         
+        logoutButton.accessibilityIdentifier = "logout button"
+
         logoutButton.addTarget(
             self,
             action: #selector(didTapLogoutButton),
             for: .touchUpInside
         )
-        
+
         logoutButton.tintColor = UIColor(resource: .ypRedIOS)
     }
 
